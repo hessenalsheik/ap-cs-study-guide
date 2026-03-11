@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AP CS A — Searching & Sorting</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Sora:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --card: #1a1a26;
+    --border: #2a2a40;
+    --accent: #7c6af7;
+    --accent2: #f76a8c;
+    --accent3: #6af7c8;
+    --accent4: #f7c86a;
+    --text: #e8e8f0;
+    --muted: #7070a0;
+    --code-bg: #0d0d18;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* Animated grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(124,106,247,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124,106,247,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HEADER */
+  header {
+    padding: 60px 0 40px;
+    text-align: center;
+    position: relative;
+  }
+
+  .badge {
+    display: inline-block;
+    background: rgba(124,106,247,0.15);
+    border: 1px solid rgba(124,106,247,0.4);
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    padding: 6px 16px;
+    border-radius: 100px;
+    margin-bottom: 24px;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 800;
+    line-height: 1.1;
+    background: linear-gradient(135deg, #fff 30%, var(--accent) 70%, var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 16px;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 1.05rem;
+    font-weight: 300;
+    max-width: 500px;
+    margin: 0 auto 40px;
+  }
+
+  /* TOC PILLS */
+  .toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 60px;
+  }
+
+  .toc a {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 13px;
+    font-family: 'Space Mono', monospace;
+    padding: 8px 16px;
+    border-radius: 8px;
+    transition: all 0.2s;
+  }
+
+  .toc a:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(124,106,247,0.08);
+  }
+
+  /* SECTIONS */
+  .section {
+    margin-bottom: 64px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .section-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    background: rgba(124,106,247,0.1);
+    border: 1px solid rgba(124,106,247,0.3);
+    padding: 4px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+
+  h2 {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  /* CARDS */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 20px;
+    transition: border-color 0.2s;
+  }
+
+  .card:hover { border-color: rgba(124,106,247,0.3); }
+
+  .card h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 5px;
+    font-weight: 400;
+  }
+  .tag-green { background: rgba(106,247,200,0.12); color: var(--accent3); border: 1px solid rgba(106,247,200,0.25); }
+  .tag-pink  { background: rgba(247,106,140,0.12); color: var(--accent2); border: 1px solid rgba(247,106,140,0.25); }
+  .tag-yellow{ background: rgba(247,200,106,0.12); color: var(--accent4); border: 1px solid rgba(247,200,106,0.25); }
+  .tag-purple{ background: rgba(124,106,247,0.12); color: var(--accent);  border: 1px solid rgba(124,106,247,0.25); }
+
+  p { color: #b0b0cc; font-size: 0.95rem; margin-bottom: 10px; }
+  p:last-child { margin-bottom: 0; }
+
+  /* CODE BLOCKS */
+  .code-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.82rem;
+    line-height: 1.7;
+    color: #c0c0e0;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+  }
+
+  .code-block .kw  { color: #7c6af7; }
+  .code-block .num { color: #6af7c8; }
+  .code-block .str { color: #f7c86a; }
+  .code-block .cm  { color: #505070; font-style: italic; }
+  .code-block .fn  { color: #f76a8c; }
+
+  /* COMPLEXITY TABLE */
+  .complexity-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    margin: 16px 0;
+  }
+
+  .cg-cell {
+    background: var(--card);
+    padding: 12px 16px;
+    font-size: 0.85rem;
+    text-align: center;
+  }
+
+  .cg-header {
+    background: var(--surface);
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .cg-label {
+    text-align: left;
+    font-weight: 600;
+    color: #fff;
+    font-size: 0.9rem;
+  }
+
+  .o-n { color: var(--accent3); font-family: 'Space Mono', monospace; font-size: 0.82rem; }
+  .o-n2 { color: var(--accent2); font-family: 'Space Mono', monospace; font-size: 0.82rem; }
+  .o-log { color: var(--accent); font-family: 'Space Mono', monospace; font-size: 0.82rem; }
+  .o-nlog { color: var(--accent4); font-family: 'Space Mono', monospace; font-size: 0.82rem; }
+
+  /* VISUALIZER */
+  .visualizer {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 20px;
+  }
+
+  .viz-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 6px;
+  }
+
+  .viz-desc {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+
+  .viz-controls {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    padding: 9px 18px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--surface);
+    color: var(--text);
+  }
+
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { background: #9080ff; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .bars-container {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 120px;
+    margin-bottom: 12px;
+  }
+
+  .bar {
+    flex: 1;
+    border-radius: 4px 4px 0 0;
+    transition: height 0.15s ease, background 0.15s ease;
+    min-width: 8px;
+    position: relative;
+  }
+
+  .bar-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    text-align: center;
+    margin-top: 6px;
+    color: var(--muted);
+  }
+
+  .status-line {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    min-height: 20px;
+  }
+
+  /* STEP-THROUGH */
+  .step-display {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    color: var(--accent3);
+    margin-bottom: 12px;
+    min-height: 60px;
+  }
+
+  /* KEY FACTS */
+  .fact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin: 16px 0;
+  }
+
+  @media (max-width: 600px) {
+    .fact-grid { grid-template-columns: 1fr; }
+    .complexity-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  .fact-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+  }
+
+  .fact-box .fact-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .fact-box .fact-val {
+    font-size: 0.9rem;
+    color: #fff;
+    font-weight: 600;
+  }
+
+  /* CALLOUTS */
+  .callout {
+    border-left: 3px solid var(--accent);
+    background: rgba(124,106,247,0.06);
+    border-radius: 0 10px 10px 0;
+    padding: 14px 18px;
+    margin: 16px 0;
+    font-size: 0.88rem;
+    color: #b0b0cc;
+  }
+
+  .callout.warn {
+    border-left-color: var(--accent4);
+    background: rgba(247,200,106,0.06);
+  }
+
+  .callout.tip {
+    border-left-color: var(--accent3);
+    background: rgba(106,247,200,0.06);
+  }
+
+  .callout strong { color: #fff; }
+
+  /* COMPARISON TABLE */
+  .compare-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 16px 0;
+    font-size: 0.88rem;
+  }
+
+  .compare-table th {
+    background: var(--surface);
+    padding: 11px 16px;
+    text-align: left;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .compare-table th:first-child { border-radius: 8px 0 0 0; }
+  .compare-table th:last-child { border-radius: 0 8px 0 0; }
+
+  .compare-table td {
+    padding: 11px 16px;
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    color: #b0b0cc;
+  }
+
+  .compare-table tr:last-child td:first-child { border-radius: 0 0 0 8px; }
+  .compare-table tr:last-child td:last-child { border-radius: 0 0 8px 0; }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 48px 0 32px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    margin-top: 60px;
+  }
+
+  /* DIVIDER */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 48px 0;
+  }
+
+  ul.ap-list {
+    list-style: none;
+    padding: 0;
+    margin: 12px 0;
+  }
+
+  ul.ap-list li {
+    color: #b0b0cc;
+    font-size: 0.9rem;
+    padding: 5px 0 5px 20px;
+    position: relative;
+  }
+
+  ul.ap-list li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-size: 12px;
+  }
+
+  .inline-code {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.82em;
+    background: rgba(124,106,247,0.12);
+    color: var(--accent);
+    padding: 2px 7px;
+    border-radius: 5px;
+  }
+
+  /* SCROLL FADE IN */
+  .fade-in {
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeUp 0.5s forwards;
+  }
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <header>
+    <div class="badge">AP Computer Science A · 2025–2026</div>
+    <h1>Searching &amp; Sorting</h1>
+    <p class="subtitle">Everything you need to know — algorithms, complexity, code, and exam strategy.</p>
+    <nav class="toc">
+      <a href="#overview">Overview</a>
+      <a href="#sequential">Sequential Search</a>
+      <a href="#binary">Binary Search</a>
+      <a href="#selection">Selection Sort</a>
+      <a href="#insertion">Insertion Sort</a>
+      <a href="#merge">Merge Sort</a>
+      <a href="#complexity">Complexity Summary</a>
+      <a href="#exam">Exam Tips</a>
+    </nav>
+  </header>
+
+  <!-- OVERVIEW -->
+  <section class="section" id="overview">
+    <div class="section-header">
+      <span class="section-num">01</span>
+      <h2>What the AP Exam Covers</h2>
+    </div>
+
+    <div class="card">
+      <h3>Searching Algorithms <span class="tag tag-purple">Unit 7</span></h3>
+      <p>The AP exam tests two searching algorithms applied to <strong>arrays and ArrayLists</strong>:</p>
+      <ul class="ap-list">
+        <li><strong>Sequential (Linear) Search</strong> — works on any array, sorted or unsorted</li>
+        <li><strong>Binary Search</strong> — requires a <em>sorted</em> array; much faster for large datasets</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Sorting Algorithms <span class="tag tag-purple">Unit 7</span></h3>
+      <p>Three sorting algorithms are explicitly required:</p>
+      <ul class="ap-list">
+        <li><strong>Selection Sort</strong> — simple, always O(n²)</li>
+        <li><strong>Insertion Sort</strong> — great for nearly-sorted data</li>
+        <li><strong>Merge Sort</strong> — efficient, divide-and-conquer, O(n log n)</li>
+      </ul>
+      <div class="callout tip">
+        <strong>Tip:</strong> You need to trace through these by hand on the exam — not just recognize names. Practice step-by-step execution.
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- SEQUENTIAL SEARCH -->
+  <section class="section" id="sequential">
+    <div class="section-header">
+      <span class="section-num">02</span>
+      <h2>Sequential Search</h2>
+    </div>
+
+    <div class="card">
+      <h3>How It Works <span class="tag tag-green">O(n)</span></h3>
+      <p>Check each element one by one from left to right until you find the target or exhaust the array. No sorting required.</p>
+
+      <div class="fact-grid">
+        <div class="fact-box">
+          <div class="fact-label">Best Case</div>
+          <div class="fact-val">O(1) — target is first element</div>
+        </div>
+        <div class="fact-box">
+          <div class="fact-label">Worst Case</div>
+          <div class="fact-val">O(n) — target is last or not found</div>
+        </div>
+        <div class="fact-box">
+          <div class="fact-label">Average Case</div>
+          <div class="fact-val">O(n) — check ~n/2 elements</div>
+        </div>
+        <div class="fact-box">
+          <div class="fact-label">Requires Sorted?</div>
+          <div class="fact-val">No — works on any array</div>
+        </div>
+      </div>
+
+      <div class="code-block">
+<span class="cm">// Sequential search — returns index or -1 if not found</span>
+<span class="kw">public static int</span> <span class="fn">sequentialSearch</span>(<span class="kw">int</span>[] arr, <span class="kw">int</span> target) {
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; arr.length; i++) {
+        <span class="kw">if</span> (arr[i] == target) {
+            <span class="kw">return</span> i;   <span class="cm">// found! return index</span>
+        }
+    }
+    <span class="kw">return</span> <span class="num">-1</span>;       <span class="cm">// not found</span>
+}
+      </div>
+
+      <div class="callout warn">
+        <strong>Watch out:</strong> If the array has duplicates, sequential search returns the <em>first</em> occurrence's index.
+      </div>
+    </div>
+
+    <!-- INTERACTIVE VISUALIZER: SEQUENTIAL SEARCH -->
+    <div class="visualizer">
+      <div class="viz-title">▶ Interactive: Sequential Search</div>
+      <div class="viz-desc">Step through a sequential search for value <strong id="seq-target-display">7</strong> in the array below.</div>
+
+      <div class="viz-controls">
+        <button class="btn primary" onclick="seqStep()">Next Step</button>
+        <button class="btn" onclick="seqReset()">Reset</button>
+      </div>
+
+      <div class="bars-container" id="seq-bars"></div>
+      <div id="seq-labels" style="display:flex;gap:4px;"></div>
+      <div class="step-display" id="seq-status">Press "Next Step" to begin searching for 7.</div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- BINARY SEARCH -->
+  <section class="section" id="binary">
+    <div class="section-header">
+      <span class="section-num">03</span>
+      <h2>Binary Search</h2>
+    </div>
+
+    <div class="card">
+      <h3>How It Works <span class="tag tag-green">O(log n)</span></h3>
+      <p>Repeatedly halve the search space. Compare the target to the <em>middle element</em>. If target is smaller, search the left half; if larger, search the right half. Repeat until found or bounds cross.</p>
+
+      <div class="callout">
+        <strong>CRITICAL:</strong> The array <em>must</em> be sorted before binary search can be used. This is an exam favorite.
+      </div>
+
+      <div class="fact-grid">
+        <div class="fact-box">
+          <div class="fact-label">Best Case</div>
+          <div class="fact-val">O(1) — target is middle element</div>
+        </div>
+        <div class="fact-box">
+          <div class="fact-label">Worst Case</div>
+          <div class="fact-val">O(log n) — target not found</div>
+        </div>
+        <div class="fact-box">
+          <div class="fact-label">Requires Sorted?</div>
+          <div class="fact-val">YES — mandatory</div>
+        </div>
+        <div class="fact-box">
+          <div class="fact-label">Max comparisons (n=1000)</div>
+          <div class="fact-val">~10 comparisons (log₂1000 ≈ 10)</div>
+        </div>
+      </div>
+
+      <div class="code-block">
+<span class="cm">// Binary search — returns index or -1 if not found</span>
+<span class="kw">public static int</span> <span class="fn">binarySearch</span>(<span class="kw">int</span>[] arr, <span class="kw">int</span> target) {
+    <span class="kw">int</span> low = <span class="num">0</span>;
+    <span class="kw">int</span> high = arr.length - <span class="num">1</span>;
+
+    <span class="kw">while</span> (low &lt;= high) {
+        <span class="kw">int</span> mid = (low + high) / <span class="num">2</span>;   <span class="cm">// integer division</span>
+
+        <span class="kw">if</span> (arr[mid] == target) {
+            <span class="kw">return</span> mid;              <span class="cm">// found!</span>
+        } <span class="kw">else if</span> (arr[mid] &lt; target) {
+            low = mid + <span class="num">1</span>;           <span class="cm">// search right half</span>
+        } <span class="kw">else</span> {
+            high = mid - <span class="num">1</span>;          <span class="cm">// search left half</span>
+        }
+    }
+    <span class="kw">return</span> <span class="num">-1</span>;                       <span class="cm">// not found</span>
+}
+      </div>
+
+      <p><strong>Key variables to track on the exam:</strong> <span class="inline-code">low</span>, <span class="inline-code">high</span>, <span class="inline-code">mid</span>. Examiners will ask you to trace these values.</p>
+    </div>
+
+    <!-- INTERACTIVE: BINARY SEARCH -->
+    <div class="visualizer">
+      <div class="viz-title">▶ Interactive: Binary Search</div>
+      <div class="viz-desc">Searching for <strong id="bin-target-display">23</strong> in a sorted array. Watch how low/mid/high move.</div>
+
+      <div class="viz-controls">
+        <button class="btn primary" onclick="binStep()">Next Step</button>
+        <button class="btn" onclick="binReset()">Reset</button>
+      </div>
+
+      <div class="bars-container" id="bin-bars"></div>
+      <div id="bin-labels" style="display:flex;gap:4px;margin-top:4px;"></div>
+      <div class="step-display" id="bin-status">Press "Next Step" to begin binary search for 23.</div>
+
+      <div style="display:flex;gap:16px;margin-top:12px;font-family:'Space Mono',monospace;font-size:12px;">
+        <span style="color:#6af7c8">■ mid</span>
+        <span style="color:#7c6af7">■ search range</span>
+        <span style="color:#f76a8c">■ found</span>
+        <span style="color:#2a2a40">■ eliminated</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- SELECTION SORT -->
+  <section class="section" id="selection">
+    <div class="section-header">
+      <span class="section-num">04</span>
+      <h2>Selection Sort</h2>
+    </div>
+
+    <div class="card">
+      <h3>How It Works <span class="tag tag-pink">O(n²)</span></h3>
+      <p>Find the <em>minimum element</em> in the unsorted portion, swap it with the first unsorted element. Repeat, extending the sorted portion by one each pass.</p>
+
+      <p><strong>Mental model:</strong> "Find the smallest, put it in place. Find the next smallest, put it in place. Repeat."</p>
+
+      <div class="fact-grid">
+        <div class="fact-box">
+          <div class="fact-label">Best Case</div>
+          <div class="fact-val">O(n²) — always same behavior</div>
+        </div>
+        <div class="fact-box">
+          <div class="fact-label">Worst Case</div>
+          <div class="fact-val">O(n²)</div>
+        </div>
+        <div class="fact-box">
+          <div class="fact-label">Swaps per pass</div>
+          <div class="fact-val">At most 1 swap per pass</div>
+        </div>
+        <div class="fact-box">
+          <div class="fact-label">Stable?</div>
+          <div class="fact-val">No (can disrupt equal elements)</div>
+        </div>
+      </div>
+
+      <div class="code-block">
+<span class="cm">// Selection Sort — sorts array in ascending order</span>
+<span class="kw">public static void</span> <span class="fn">selectionSort</span>(<span class="kw">int</span>[] arr) {
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; arr.length - <span class="num">1</span>; i++) {
+        <span class="kw">int</span> minIndex = i;   <span class="cm">// assume current position is minimum</span>
+
+        <span class="cm">// find the actual minimum in unsorted portion</span>
+        <span class="kw">for</span> (<span class="kw">int</span> j = i + <span class="num">1</span>; j &lt; arr.length; j++) {
+            <span class="kw">if</span> (arr[j] &lt; arr[minIndex]) {
+                minIndex = j;
+            }
+        }
+        <span class="cm">// swap minimum into position i</span>
+        <span class="kw">int</span> temp = arr[minIndex];
+        arr[minIndex] = arr[i];
+        arr[i] = temp;
+    }
+}
+      </div>
+
+      <div class="callout warn">
+        <strong>Exam trap:</strong> Selection sort always makes exactly n−1 passes and n(n−1)/2 comparisons regardless of input order. It never "early exits."
+      </div>
+
+      <p><strong>Trace example</strong> — array: <span class="inline-code">[5, 2, 8, 1, 9]</span></p>
+      <div class="code-block">
+Pass 1: min=1 (idx 3) → swap idx 0 & 3 → [<span class="num">1</span>, 2, 8, 5, 9]
+Pass 2: min=2 (idx 1) → swap idx 1 & 1 → [1, <span class="num">2</span>, 8, 5, 9]
+Pass 3: min=5 (idx 3) → swap idx 2 & 3 → [1, 2, <span class="num">5</span>, 8, 9]
+Pass 4: min=8 (idx 3) → swap idx 3 & 3 → [1, 2, 5, <span class="num">8</span>, 9]
+Done! ✓
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- INSERTION SORT -->
+  <section class="section" id="insertion">
+    <div class="section-header">
+      <span class="section-num">05</span>
+      <h2>Insertion Sort</h2>
+    </div>
+
+    <div class="card">
+      <h3>How It Works <span class="tag tag-pink">O(n²) worst</span> <span class="tag tag-green">O(n) best</span></h3>
+      <p>Take each element and <em>insert</em> it into its correct position within the already-sorted left portion. Shift elements right to make room.</p>
+
+      <p><strong>Mental model:</strong> Like sorting playing cards in your hand — pick up each card and slide it left to its correct spot.</p>
+
+      <div class="fact-grid">
+        <div class="fact-box">
+          <div class="fact-label">Best Case</div>
+          <div class="fact-val">O(n) — already sorted</div>
+        </div>
+        <div class="fact-box">
+          <div class="fact-label">Worst Case</div>
+          <div class="fact-val">O(n²) — reverse sorted</div>
+        </div>
+        <div class="fact-box">
+          <div class="fact-label">Nearly sorted?</div>
+          <div class="fact-val">Very fast — best practical use</div>
+        </div>
+        <div class="fact-box">
+          <div class="fact-label">Stable?</div>
+          <div class="fact-val">Yes</div>
+        </div>
+      </div>
+
+      <div class="code-block">
+<span class="cm">// Insertion Sort — sorts array in ascending order</span>
+<span class="kw">public static void</span> <span class="fn">insertionSort</span>(<span class="kw">int</span>[] arr) {
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i &lt; arr.length; i++) {
+        <span class="kw">int</span> key = arr[i];   <span class="cm">// element to insert</span>
+        <span class="kw">int</span> j = i - <span class="num">1</span>;
+
+        <span class="cm">// shift elements right while they're larger than key</span>
+        <span class="kw">while</span> (j &gt;= <span class="num">0</span> &amp;&amp; arr[j] &gt; key) {
+            arr[j + <span class="num">1</span>] = arr[j];
+            j--;
+        }
+        arr[j + <span class="num">1</span>] = key;   <span class="cm">// insert key into correct position</span>
+    }
+}
+      </div>
+
+      <div class="callout tip">
+        <strong>Key insight:</strong> After each outer loop pass, the elements from index 0 to i are sorted — but they may not be in their <em>final</em> positions yet.
+      </div>
+
+      <p><strong>Trace example</strong> — array: <span class="inline-code">[5, 2, 8, 1, 9]</span></p>
+      <div class="code-block">
+i=1: key=2  → shift 5 right → [<span class="num">2, 5</span>, 8, 1, 9]
+i=2: key=8  → 8 > 5, no shift → [2, 5, <span class="num">8</span>, 1, 9]
+i=3: key=1  → shift 8,5,2 right → [<span class="num">1</span>, 2, 5, 8, 9]
+i=4: key=9  → no shift → [1, 2, 5, 8, <span class="num">9</span>]
+Done! ✓
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- MERGE SORT -->
+  <section class="section" id="merge">
+    <div class="section-header">
+      <span class="section-num">06</span>
+      <h2>Merge Sort</h2>
+    </div>
+
+    <div class="card">
+      <h3>How It Works <span class="tag tag-yellow">O(n log n)</span></h3>
+      <p>A <em>divide and conquer</em> algorithm. Split the array in half, recursively sort each half, then <em>merge</em> the two sorted halves back together.</p>
+
+      <p><strong>Mental model:</strong> Split until you have single elements (trivially sorted). Then merge pairs, then merge quadruples, etc.</p>
+
+      <div class="fact-grid">
+        <div class="fact-box">
+          <div class="fact-label">Best Case</div>
+          <div class="fact-val">O(n log n)</div>
+        </div>
+        <div class="fact-box">
+          <div class="fact-label">Worst Case</div>
+          <div class="fact-val">O(n log n) — always!</div>
+        </div>
+        <div class="fact-box">
+          <div class="fact-label">Space</div>
+          <div class="fact-val">O(n) — needs extra array</div>
+        </div>
+        <div class="fact-box">
+          <div class="fact-label">Stable?</div>
+          <div class="fact-val">Yes</div>
+        </div>
+      </div>
+
+      <div class="code-block">
+<span class="cm">// Merge Sort — divide and conquer</span>
+<span class="kw">public static void</span> <span class="fn">mergeSort</span>(<span class="kw">int</span>[] arr, <span class="kw">int</span> left, <span class="kw">int</span> right) {
+    <span class="kw">if</span> (left &lt; right) {
+        <span class="kw">int</span> mid = (left + right) / <span class="num">2</span>;
+
+        <span class="fn">mergeSort</span>(arr, left, mid);       <span class="cm">// sort left half</span>
+        <span class="fn">mergeSort</span>(arr, mid + <span class="num">1</span>, right);  <span class="cm">// sort right half</span>
+        <span class="fn">merge</span>(arr, left, mid, right);    <span class="cm">// merge sorted halves</span>
+    }
+}
+
+<span class="kw">public static void</span> <span class="fn">merge</span>(<span class="kw">int</span>[] arr, <span class="kw">int</span> left, <span class="kw">int</span> mid, <span class="kw">int</span> right) {
+    <span class="kw">int</span>[] temp = <span class="kw">new int</span>[right - left + <span class="num">1</span>];
+    <span class="kw">int</span> i = left, j = mid + <span class="num">1</span>, k = <span class="num">0</span>;
+
+    <span class="kw">while</span> (i &lt;= mid &amp;&amp; j &lt;= right) {
+        <span class="kw">if</span> (arr[i] &lt;= arr[j])  temp[k++] = arr[i++];
+        <span class="kw">else</span>                   temp[k++] = arr[j++];
+    }
+    <span class="kw">while</span> (i &lt;= mid)   temp[k++] = arr[i++];
+    <span class="kw">while</span> (j &lt;= right) temp[k++] = arr[j++];
+
+    <span class="kw">for</span> (<span class="kw">int</span> m = <span class="num">0</span>; m &lt; temp.length; m++)
+        arr[left + m] = temp[m];
+}
+      </div>
+
+      <p><strong>Divide phase</strong> — visualize this for <span class="inline-code">[5, 2, 8, 1]</span>:</p>
+      <div class="code-block">
+<span class="cm">// Splitting:</span>
+[5, 2, 8, 1]
+ ↙          ↘
+[5, 2]     [8, 1]
+ ↙   ↘      ↙   ↘
+[5]  [2]  [8]  [1]
+
+<span class="cm">// Merging back (comparing &amp; sorting):</span>
+[5]  [2]  →  [<span class="num">2, 5</span>]
+[8]  [1]  →  [<span class="num">1, 8</span>]
+[2, 5] + [1, 8]  →  [<span class="num">1, 2, 5, 8</span>] ✓
+      </div>
+
+      <div class="callout">
+        <strong>Why O(n log n)?</strong> There are log₂(n) levels of splitting. At each level, merging all elements takes O(n) total work. So total = O(n) × O(log n) = O(n log n).
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- COMPLEXITY SUMMARY -->
+  <section class="section" id="complexity">
+    <div class="section-header">
+      <span class="section-num">07</span>
+      <h2>Complexity Summary</h2>
+    </div>
+
+    <div class="card">
+      <h3>Big-O Reference Table</h3>
+
+      <div class="complexity-grid">
+        <div class="cg-cell cg-header cg-label" style="text-align:left">Algorithm</div>
+        <div class="cg-cell cg-header">Best</div>
+        <div class="cg-cell cg-header">Worst</div>
+        <div class="cg-cell cg-header">Sorted Required?</div>
+
+        <div class="cg-cell cg-label">Sequential Search</div>
+        <div class="cg-cell"><span class="o-n">O(1)</span></div>
+        <div class="cg-cell"><span class="o-n">O(n)</span></div>
+        <div class="cg-cell" style="color:#6af7c8;font-size:0.85rem">No</div>
+
+        <div class="cg-cell cg-label">Binary Search</div>
+        <div class="cg-cell"><span class="o-n">O(1)</span></div>
+        <div class="cg-cell"><span class="o-log">O(log n)</span></div>
+        <div class="cg-cell" style="color:#f76a8c;font-size:0.85rem">YES</div>
+
+        <div class="cg-cell cg-label">Selection Sort</div>
+        <div class="cg-cell"><span class="o-n2">O(n²)</span></div>
+        <div class="cg-cell"><span class="o-n2">O(n²)</span></div>
+        <div class="cg-cell" style="color:#6af7c8;font-size:0.85rem">No</div>
+
+        <div class="cg-cell cg-label">Insertion Sort</div>
+        <div class="cg-cell"><span class="o-n">O(n)</span></div>
+        <div class="cg-cell"><span class="o-n2">O(n²)</span></div>
+        <div class="cg-cell" style="color:#6af7c8;font-size:0.85rem">No</div>
+
+        <div class="cg-cell cg-label">Merge Sort</div>
+        <div class="cg-cell"><span class="o-nlog">O(n log n)</span></div>
+        <div class="cg-cell"><span class="o-nlog">O(n log n)</span></div>
+        <div class="cg-cell" style="color:#6af7c8;font-size:0.85rem">No</div>
+      </div>
+
+      <div class="callout tip">
+        <strong>Growth rate ranking (fastest → slowest):</strong> O(1) &lt; O(log n) &lt; O(n) &lt; O(n log n) &lt; O(n²)
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Algorithm Comparison</h3>
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th>Factor</th>
+            <th>Selection Sort</th>
+            <th>Insertion Sort</th>
+            <th>Merge Sort</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Simplicity</strong></td>
+            <td>Simple</td>
+            <td>Simple</td>
+            <td>Complex</td>
+          </tr>
+          <tr>
+            <td><strong>Best for</strong></td>
+            <td>Small arrays</td>
+            <td>Nearly sorted</td>
+            <td>Large arrays</td>
+          </tr>
+          <tr>
+            <td><strong>Extra memory</strong></td>
+            <td>O(1)</td>
+            <td>O(1)</td>
+            <td>O(n)</td>
+          </tr>
+          <tr>
+            <td><strong>Swaps</strong></td>
+            <td>At most n−1</td>
+            <td>Many shifts</td>
+            <td>No in-place</td>
+          </tr>
+          <tr>
+            <td><strong>Uses recursion?</strong></td>
+            <td>No</td>
+            <td>No</td>
+            <td>Yes</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- EXAM TIPS -->
+  <section class="section" id="exam">
+    <div class="section-header">
+      <span class="section-num">08</span>
+      <h2>Exam Tips &amp; Common Traps</h2>
+    </div>
+
+    <div class="card">
+      <h3>🎯 High-Frequency Exam Questions</h3>
+      <ul class="ap-list">
+        <li>Trace through 4–6 steps of a sort by hand on a given array</li>
+        <li>Identify which algorithm produced a given intermediate state</li>
+        <li>Determine how many passes/comparisons have completed</li>
+        <li>Determine values of <span class="inline-code">low</span>, <span class="inline-code">mid</span>, <span class="inline-code">high</span> in binary search</li>
+        <li>Choose the most efficient algorithm for a described scenario</li>
+        <li>Explain why binary search fails on an unsorted array</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>⚠️ Common Traps</h3>
+      <ul class="ap-list">
+        <li><strong>Binary search on unsorted data</strong> — will give wrong results, not an error</li>
+        <li><strong>Selection sort "looks done early"</strong> — it still completes all comparisons even if array is already sorted</li>
+        <li><strong>Off-by-one in binary search</strong> — remember <span class="inline-code">mid = (low + high) / 2</span> uses integer division</li>
+        <li><strong>Merge sort space</strong> — it needs O(n) extra space; AP exam may ask about memory usage</li>
+        <li><strong>Return value of -1</strong> — both search algorithms return -1 (not throw an exception) when not found</li>
+        <li><strong>Insertion vs Selection trace</strong> — they look similar early on; count swaps to distinguish them</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>💡 Quick-Identification Cheat Sheet</h3>
+      <p>Given an intermediate array state, identify the algorithm:</p>
+      <div class="code-block">
+Original:  [5, 2, 8, 1, 9, 3]
+
+After 2 passes of <span class="kw">Selection Sort</span>:
+  [1, 2, 8, 5, 9, 3]   ← smallest 2 values locked at front
+
+After 2 passes of <span class="kw">Insertion Sort</span>:
+  [2, 5, 8, 1, 9, 3]   ← first 3 items sorted among themselves
+
+<span class="kw">Merge Sort</span> intermediate (after merging pairs):
+  [2, 5 | 1, 8 | 3, 9]  ← sorted pairs (not globally sorted yet)
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>📝 ArrayLists vs Arrays</h3>
+      <p>The AP exam uses both. Searching and sorting work the same way conceptually, but syntax differs:</p>
+      <div class="code-block">
+<span class="cm">// Accessing elements:</span>
+arr[i]          <span class="cm">// array</span>
+list.<span class="fn">get</span>(i)     <span class="cm">// ArrayList</span>
+
+<span class="cm">// Length/size:</span>
+arr.length      <span class="cm">// array (no parentheses!)</span>
+list.<span class="fn">size</span>()    <span class="cm">// ArrayList (with parentheses!)</span>
+
+<span class="cm">// Setting values:</span>
+arr[i] = x;           <span class="cm">// array</span>
+list.<span class="fn">set</span>(i, x);     <span class="cm">// ArrayList</span>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    AP Computer Science A · 2025–2026 · Searching &amp; Sorting Reference
+  </footer>
+
+</div>
+
+<script>
+// ========== SEQUENTIAL SEARCH VISUALIZER ==========
+const seqArr = [3, 7, 1, 9, 4, 6, 2, 8];
+const seqTarget = 7;
+let seqIdx = -1;
+let seqDone = false;
+
+function seqRender(highlightIdx, foundIdx) {
+  const container = document.getElementById('seq-bars');
+  const labels = document.getElementById('seq-labels');
+  container.innerHTML = '';
+  labels.innerHTML = '';
+  const maxVal = Math.max(...seqArr);
+
+  seqArr.forEach((val, i) => {
+    const bar = document.createElement('div');
+    bar.className = 'bar';
+    bar.style.height = (val / maxVal * 100) + 'px';
+    if (foundIdx === i) bar.style.background = '#f76a8c';
+    else if (highlightIdx === i) bar.style.background = '#6af7c8';
+    else if (highlightIdx > i) bar.style.background = '#2a2a40';
+    else bar.style.background = 'rgba(124,106,247,0.5)';
+    container.appendChild(bar);
+
+    const lbl = document.createElement('div');
+    lbl.className = 'bar-label';
+    lbl.textContent = val;
+    lbl.style.flex = '1';
+    lbl.style.textAlign = 'center';
+    lbl.style.fontSize = '11px';
+    lbl.style.color = foundIdx === i ? '#f76a8c' : highlightIdx === i ? '#6af7c8' : '#505070';
+    labels.appendChild(lbl);
+  });
+}
+
+function seqStep() {
+  if (seqDone) { seqReset(); return; }
+  seqIdx++;
+  if (seqIdx >= seqArr.length) {
+    seqRender(seqIdx, -1);
+    document.getElementById('seq-status').textContent = `✗ Not found. Searched all ${seqArr.length} elements. Returns -1.`;
+    seqDone = true;
+    return;
+  }
+  if (seqArr[seqIdx] === seqTarget) {
+    seqRender(-1, seqIdx);
+    document.getElementById('seq-status').textContent = `✓ Found ${seqTarget} at index ${seqIdx}! Checked ${seqIdx + 1} element(s).`;
+    seqDone = true;
+  } else {
+    seqRender(seqIdx, -1);
+    document.getElementById('seq-status').textContent = `Step ${seqIdx + 1}: arr[${seqIdx}] = ${seqArr[seqIdx]} ≠ ${seqTarget}. Move right.`;
+  }
+}
+
+function seqReset() {
+  seqIdx = -1;
+  seqDone = false;
+  seqRender(-1, -1);
+  document.getElementById('seq-status').textContent = `Press "Next Step" to begin searching for ${seqTarget}.`;
+}
+
+seqRender(-1, -1);
+
+// ========== BINARY SEARCH VISUALIZER ==========
+const binArr = [2, 5, 8, 11, 15, 19, 23, 27, 31, 36];
+const binTarget = 23;
+let binLow = 0, binHigh = binArr.length - 1, binDone = false, binMid = -1;
+
+function binRender(low, high, mid, foundIdx) {
+  const container = document.getElementById('bin-bars');
+  const labels = document.getElementById('bin-labels');
+  container.innerHTML = '';
+  labels.innerHTML = '';
+  const maxVal = Math.max(...binArr);
+
+  binArr.forEach((val, i) => {
+    const bar = document.createElement('div');
+    bar.className = 'bar';
+    bar.style.height = (val / maxVal * 100) + 'px';
+    if (foundIdx === i) bar.style.background = '#f76a8c';
+    else if (i === mid) bar.style.background = '#6af7c8';
+    else if (i >= low && i <= high) bar.style.background = 'rgba(124,106,247,0.6)';
+    else bar.style.background = '#1a1a26';
+    container.appendChild(bar);
+
+    const lbl = document.createElement('div');
+    lbl.className = 'bar-label';
+    lbl.style.flex = '1';
+    lbl.style.textAlign = 'center';
+    lbl.style.fontSize = '10px';
+
+    let label = String(val);
+    let color = '#505070';
+    if (foundIdx === i) { color = '#f76a8c'; label = val + '\n✓'; }
+    else if (i === mid) { color = '#6af7c8'; label = val + '\n↑'; }
+    else if (i >= low && i <= high) { color = '#9080d0'; }
+
+    lbl.textContent = label;
+    lbl.style.color = color;
+    labels.appendChild(lbl);
+  });
+}
+
+function binStep() {
+  if (binDone) { binReset(); return; }
+
+  if (binLow > binHigh) {
+    document.getElementById('bin-status').textContent = `✗ Not found. low (${binLow}) > high (${binHigh}). Returns -1.`;
+    binDone = true;
+    return;
+  }
+
+  binMid = Math.floor((binLow + binHigh) / 2);
+
+  if (binArr[binMid] === binTarget) {
+    binRender(binLow, binHigh, -1, binMid);
+    document.getElementById('bin-status').textContent = `✓ Found ${binTarget} at index ${binMid}! arr[mid]=${binArr[binMid]}. Returns ${binMid}.`;
+    binDone = true;
+  } else if (binArr[binMid] < binTarget) {
+    const prevLow = binLow;
+    binRender(binLow, binHigh, binMid, -1);
+    document.getElementById('bin-status').textContent = `low=${binLow}, mid=${binMid}, high=${binHigh}. arr[mid]=${binArr[binMid]} < ${binTarget} → search RIGHT. low = ${binMid + 1}`;
+    binLow = binMid + 1;
+  } else {
+    binRender(binLow, binHigh, binMid, -1);
+    document.getElementById('bin-status').textContent = `low=${binLow}, mid=${binMid}, high=${binHigh}. arr[mid]=${binArr[binMid]} > ${binTarget} → search LEFT. high = ${binMid - 1}`;
+    binHigh = binMid - 1;
+  }
+}
+
+function binReset() {
+  binLow = 0; binHigh = binArr.length - 1; binDone = false; binMid = -1;
+  binRender(binLow, binHigh, -1, -1);
+  document.getElementById('bin-status').textContent = `Press "Next Step" to begin binary search for ${binTarget}.`;
+}
+
+binRender(binLow, binHigh, -1, -1);
+
+// Fade in sections on scroll
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('fade-in'); }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.section').forEach(s => observer.observe(s));
+</script>
+
+</body>
+</html>
